@@ -87,7 +87,7 @@ def from_yahoo(symbols: list[str], session: str) -> dict:
         return {}
     out = {}
     try:
-        df = yf.download(symbols, period="10d", interval="1d", auto_adjust=False,
+        df = yf.download(symbols, period="1mo", interval="1d", auto_adjust=False,
                          group_by="ticker", threads=False, progress=False)
     except Exception as e:  # rate limit, network
         print(f"yahoo batch failed: {e}", file=sys.stderr)
@@ -97,17 +97,16 @@ def from_yahoo(symbols: list[str], session: str) -> dict:
             sub = df[sym].dropna(subset=["Close"])
         except Exception:
             continue
-        if sub.empty:
+        dates = [d.date().isoformat() for d in sub.index]
+        if session not in dates:
             continue
-        last_date = sub.index[-1].date().isoformat()
-        if last_date != session:
-            continue
-        row = sub.iloc[-1]
-        prev = float(sub["Close"].iloc[-2]) if len(sub) >= 2 else None
+        i = dates.index(session)
+        row = sub.iloc[i]
+        prev = float(sub["Close"].iloc[i - 1]) if i >= 1 else None
         vol = row.get("Volume")
         vol = None if vol is None or vol != vol else vol  # NaN check
         out[sym] = record(row["Close"], prev, row.get("Open"), row.get("High"),
-                          row.get("Low"), vol, last_date, "yahoo")
+                          row.get("Low"), vol, session, "yahoo")
     return out
 
 
