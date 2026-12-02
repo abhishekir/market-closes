@@ -5,7 +5,7 @@ Daily US closes for my market brief, written to `data/YYYY-MM-DD.json` by a GitH
 Why it exists: the Claude scheduled task can't reach price APIs from its sandbox, and its web fetcher serves saved copies of quote pages, which can be days or months old. It can read `raw.githubusercontent.com`, and a file path that is new each day can't come back as a stale copy.
 
 - `fetch_closes.py`: Yahoo (one batched yfinance request) → Stooq → Finnhub (optional), accepting only bars dated the session date; plus the official 10Y from Treasury's daily CSV.
-- `.github/workflows/closes.yml`: runs at :17 and :47 past 20–22 UTC and at 23:17 UTC on weekdays. The script skips anything before 16:10 New York time. Later runs refresh values and fill gaps without dropping anything already found.
+- `.github/workflows/closes.yml`: runs at :17 and :47 past 20–22 UTC and at 23:17 UTC on weekdays. A run before 16:10 New York time (GitHub often starts scheduled runs hours late) writes the previous session instead. Later runs refresh values and fill gaps without dropping anything already found.
 - Backfill: Actions → closes → Run workflow → `session_date`.
 - Optional: add a free Finnhub key as repo secret `FINNHUB_API_KEY` to get a third fallback.
 

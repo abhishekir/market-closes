@@ -72,11 +72,15 @@ def resolve_session(now: dt.datetime) -> str | None:
     if override:
         dt.date.fromisoformat(override)  # validate
         return override
-    if now.weekday() >= 5:
-        return None
-    if (now.hour, now.minute) < (16, 10):
-        return None
-    return now.date().isoformat()
+    # Today once the close has settled; otherwise the latest earlier weekday.
+    # GitHub often starts scheduled runs hours late (on this repo, the next
+    # morning), so a late run still writes the session it was meant for.
+    d = now.date()
+    if now.weekday() >= 5 or (now.hour, now.minute) < (16, 10):
+        d -= dt.timedelta(days=1)
+        while d.weekday() >= 5:
+            d -= dt.timedelta(days=1)
+    return d.isoformat()
 
 
 # ---------------------------------------------------------------- sources
