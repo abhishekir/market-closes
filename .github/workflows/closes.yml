@@ -1,12 +1,17 @@
 name: closes
 
-# Several attempts after the US close. Cron is UTC; the script itself skips
+# Several attempts after the US close, plus an immediate run on any push to trigger/. Cron is UTC; the script itself skips
 # anything before 16:10 New York time, so these cover both EST and EDT.
 # Later attempts refresh values and fill gaps (e.g. Treasury posts late).
 on:
   schedule:
     - cron: "17,47 20-22 * * 1-5"
     - cron: "17 23 * * 1-5"
+  # A push to trigger/ (for example from the daily brief run) starts it at once;
+  # GitHub's own schedule above often starts hours late.
+  push:
+    branches: [main]
+    paths: ["trigger/**"]
   workflow_dispatch:
     inputs:
       session_date:
