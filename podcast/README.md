@@ -1,19 +1,14 @@
 # podcast
 
-Turns an episode script (JSON) into a narrated 1080p MP4: two synthesized hosts (Kokoro, open weights from GitHub), dark data slides, burnt-in captions, a progress line, loudness normalized to −16 LUFS.
+Turns an episode script (JSON) into a narrated 1080p MP4: two synthesized hosts (Kokoro, open weights from GitHub), dark data slides, burnt-in captions, a progress line, loudness normalized to −16 LUFS. Needs only pip packages: no browser, no system ffmpeg.
 
 ## Setup (once per machine)
 
 ```
-pip install kokoro-onnx soundfile                       # add --break-system-packages if pip asks
-python3 -c "import playwright" 2>/dev/null || pip install playwright
-# needs ffmpeg and a Chrome/Chromium. The script finds one on its own: $CHROME, then browsers
-# preinstalled under $PLAYWRIGHT_BROWSERS_PATH or /opt/pw-browsers (any build), then PATH.
-# Don't upgrade an installed playwright or run `playwright install`: a newer playwright looks for a
-# newer browser build than the one on the machine, and its download hosts may be blocked.
+pip install kokoro-onnx soundfile pillow imageio-ffmpeg   # add --break-system-packages if pip asks
 ```
 
-The voice model (~350 MB) downloads from GitHub on first run into `~/.cache/kokoro` (or `--models DIR`).
+No browser needed: slides are drawn with Pillow, in Inter (bundled in `fonts/`, SIL Open Font License; downloaded from this repo if the script is run on its own). ffmpeg comes from PATH, else from `imageio-ffmpeg`. `--engine browser` draws the same slides in Chromium through Playwright instead, if one is installed.
 
 ## Run
 

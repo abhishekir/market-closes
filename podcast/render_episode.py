@@ -25,7 +25,9 @@ Blocks (each drawn as a card):
   {"type":"bullets","title":opt,"tone":opt,"items":[".."]}
   {"type":"note","text":"..","tone":opt}
 
-Needs: kokoro-onnx, soundfile, numpy, playwright (+ Chrome/Chromium), ffmpeg.
+Needs: kokoro-onnx, soundfile, numpy, Pillow, and ffmpeg (on PATH, or `pip install imageio-ffmpeg`).
+Slides are drawn with Pillow by default; --engine browser uses Playwright + Chromium instead.
+Inter fonts come from fonts/ next to this script, else from the repo on GitHub.
 Model files (kokoro-v1.0.onnx, voices-v1.0.bin) are downloaded from GitHub if missing.
 """
 from __future__ import annotations
@@ -296,11 +298,352 @@ def find_browser() -> str | None:
     return None
 
 
-def draw_frames(ep: dict, timeline: list, total: float, work: Path, only: set | None = None):
+# ------------------------------------------------------------------ slides without a browser (Pillow)
+FONT_URL = "https://raw.githubusercontent.com/abhishekir/market-closes/main/podcast/fonts/"
+FONT_FILES = {"r": "Inter-Regular.otf", "m": "Inter-Medium.otf", "sb": "Inter-SemiBold.otf",
+              "b": "Inter-Bold.otf", "i": "Inter-Italic.otf"}
+TAG_DOT = {"🟠": "#f59e0b", "🔵": "#3b82f6", "⚫": "#3f4652"}
+
+
+def ensure_fonts(cache: Path) -> dict:
+    """Inter from next to this script, else from the repo on GitHub (cached)."""
+    here = Path(__file__).resolve().parent / "fonts"
+    out = {}
+    for k, name in FONT_FILES.items():
+        p = here / name
+        if not p.exists():
+            p = cache / name
+            if not p.exists():
+                cache.mkdir(parents=True, exist_ok=True)
+                tmp = p.with_suffix(".part")
+                urllib.request.urlretrieve(FONT_URL + name, tmp)
+                tmp.rename(p)
+        out[k] = str(p)
+    return out
+
+
+class PilSlides:
+    BG, CARD, CARD_LINE, TILE = "#0d0f13", "#161a21", "#232833", "#1c212a"
+    MUTED, DIM, FAINT, TEXT = "#9aa3b2", "#7b8494", "#5f6775", "#e8eaee"
+    GX0, GX1, GY0, GY1, GAP = 80, 1840, 220, 850, 26
+    PADX, PADY = 30, 26
+
+    def __init__(self, fonts: dict):
+        from PIL import ImageFont
+        self.F = fonts
+        self._cache = {}
+        self.ImageFont = ImageFont
+
+    def font(self, w: str, size: int):
+        key = (w, size)
+        if key not in self._cache:
+            self._cache[key] = self.ImageFont.truetype(self.F[w], size, layout_engine=self.ImageFont.Layout.BASIC)
+        return self._cache[key]
+
+    # ---- text helpers
+    def wrap(self, text: str, font, width: float) -> list[str]:
+        words, lines, cur = str(text).split(), [], ""
+        for wd in words:
+            t = (cur + " " + wd).strip()
+            if font.getlength(t) <= width or not cur:
+                cur = t
+            else:
+                lines.append(cur)
+                cur = wd
+        if cur:
+            lines.append(cur)
+        return lines or [""]
+
+    def text_block(self, d, x, y, text, font, width, color, lh, draw=True):
+        lines = self.wrap(text, font, width)
+        if draw:
+            for n, ln in enumerate(lines):
+                d.text((x, y + n * lh), ln, font=font, fill=color)
+        return len(lines) * lh
+
+    def cell_text(self, d, x, y, s, font, color, draw=True):
+        """Text that may start with a tag emoji (drawn as a dot)."""
+        s = str(s)
+        for e, col in TAG_DOT.items():
+            if s.startswith(e):
+                if draw:
+                    r = font.size * 0.42
+                    cy = y + font.size * 0.62
+                    d.ellipse([x, cy - r, x + 2 * r, cy + r], fill=col)
+                return self.cell_text(d, x + font.size * 1.25, y, s[len(e):].strip(), font, color, draw) + font.size * 1.25
+        if draw:
+            d.text((x, y), s, font=font, fill=color)
+        return font.getlength(s)
+
+    # ---- blocks: each returns its height; draws only when draw=True
+    def block(self, d, b, x, y, w, draw=True):
+        t = b.get("type")
+        ix, iw = x + self.PADX, w - 2 * self.PADX
+        cy = y + self.PADY
+        title = b.get("title")
+        if title and t != "bullets":
+            if draw:
+                d.text((ix, cy), title, font=self.font("sb", 23), fill=self.MUTED)
+            cy += 28 + 20
+        fn = getattr(self, "b_" + t, None)
+        if fn is None:
+            raise ValueError(f"unknown block type {t}")
+        cy += fn(d, b, ix, cy, iw, draw)
+        h = cy + self.PADY - y
+        return h
+
+    def card(self, d, x, y, w, h):
+        d.rounded_rectangle([x, y, x + w, y + h], radius=14, fill=self.CARD, outline=self.CARD_LINE, width=1)
+
+    def b_stats(self, d, b, x, y, w, draw):
+        cards = b["cards"]
+        gap = 18
+        ncol = max(1, min(len(cards), int((w + gap) // (250 + gap))))
+        cw = (w - gap * (ncol - 1)) / ncol
+        total = 0
+        for r0 in range(0, len(cards), ncol):
+            row = cards[r0:r0 + ncol]
+            hs = []
+            for c in row:
+                sub_h = self.text_block(d, 0, 0, c.get("sub", ""), self.font("r", 19), cw - 52, None, 25, draw=False) \
+                    if c.get("sub") else 0
+                hs.append(24 + 26 + 6 + 70 + (6 + sub_h if sub_h else 0) + 24)
+            rh = max(hs)
+            if draw:
+                for k, c in enumerate(row):
+                    tx = x + k * (cw + gap)
+                    ty = y + total
+                    d.rounded_rectangle([tx, ty, tx + cw, ty + rh], radius=10, fill=self.TILE)
+                    inner = hs[k]
+                    oy = ty + (rh - inner) / 2 + 24
+                    d.text((tx + 26, oy), c.get("label", ""), font=self.font("r", 21), fill=self.MUTED)
+                    d.text((tx + 26, oy + 26 + 6), str(c["value"]), font=self.font("b", 58),
+                           fill=TONE.get(c.get("tone"), TONE[None]))
+                    if c.get("sub"):
+                        self.text_block(d, tx + 26, oy + 26 + 6 + 70 + 6, c["sub"], self.font("r", 19),
+                                        cw - 52, "#8a92a1", 25)
+            total += rh + (gap if r0 + ncol < len(cards) else 0)
+        return total
+
+    def b_bars(self, d, b, x, y, w, draw):
+        rows = b["rows"]
+        vals = [float(r["value"]) for r in rows]
+        lo, hi = min(0.0, *vals), max(0.0, *vals)
+        span = (hi - lo) or 1.0
+        lab_w, val_w, gap, rh, rgap = 170, 140, 18, 40, 16
+        tx0 = x + lab_w + gap
+        tw = w - lab_w - val_w - 2 * gap
+        zx = tx0 + (0 - lo) / span * tw
+        cy = y
+        for r in rows:
+            v = float(r["value"])
+            tone = r.get("tone") or tone_for(v)
+            col = TONE[tone]
+            disp = r.get("display") or (fmt_pct(v) if b.get("unit", "%") == "%" else f"{v:g}")
+            sub = r.get("sub")
+            h = rh + (18 if sub else 0)
+            if draw:
+                fl = self.font("sb", 26)
+                d.text((x, cy + (6 if not sub else 0)), str(r["label"]), font=fl, fill="#c9ced8")
+                if sub:
+                    d.text((x, cy + 32), str(sub), font=self.font("r", 14), fill=self.DIM)
+                bx0 = tx0 + (min(0.0, v) - lo) / span * tw
+                bw = max(abs(v) / span * tw, 2)
+                ty = cy + (h - 36) / 2
+                d.rounded_rectangle([bx0, ty, bx0 + bw, ty + 36], radius=4, fill=col)
+                d.rectangle([zx - 1, ty - 4, zx + 1, ty + 40], fill="#3a4150")
+                fv = self.font("sb", 26)
+                d.text((x + w - fv.getlength(disp), cy + (h - 32) / 2), disp, font=fv, fill=col)
+            cy += h + rgap
+        return cy - y - rgap
+
+    def b_groups(self, d, b, x, y, w, draw):
+        name_w, gap, cgap = 200, 18, 10
+        fc, fb = self.font("r", 25), self.font("sb", 25)
+        cx0, cw = x + name_w + gap, w - name_w - gap
+        chip_h = 25 + 2 * 12
+        cy = y
+        for g in b["groups"]:
+            chips = []
+            for i in g["items"]:
+                v = float(i["value"])
+                lab, val = str(i["label"]), fmt_pct(v)
+                cwid = 16 + fb.getlength(lab) + 8 + fc.getlength(val) + 16
+                chips.append((lab, val, TONE[tone_for(v)], cwid))
+            rows, cur, curw = [], [], 0
+            for ch in chips:
+                if cur and curw + cgap + ch[3] > cw:
+                    rows.append(cur)
+                    cur, curw = [], 0
+                curw += (cgap if cur else 0) + ch[3]
+                cur.append(ch)
+            rows.append(cur)
+            gh = len(rows) * chip_h + (len(rows) - 1) * cgap
+            if draw:
+                d.text((x, cy + (gh - 28) / 2), str(g["name"]), font=self.font("sb", 23), fill=self.MUTED)
+                for ri, row in enumerate(rows):
+                    px = cx0
+                    py = cy + ri * (chip_h + cgap)
+                    for lab, val, col, cwid in row:
+                        d.rounded_rectangle([px, py, px + cwid, py + chip_h], radius=8, fill=self.TILE)
+                        d.text((px + 16, py + 10), lab, font=fb, fill=self.TEXT)
+                        d.text((px + 16 + fb.getlength(lab) + 8, py + 10), val, font=fc, fill=col)
+                        px += cwid + cgap
+            cy += gh + 18
+        return cy - y - 18
+
+    def b_table(self, d, b, x, y, w, draw):
+        cols, rows = b["columns"], b["rows"]
+        fh, fr, fb = self.font("r", 20), self.font("r", 25), self.font("sb", 25)
+        pad = 12
+        need = []
+        for j, c in enumerate(cols):
+            cell_w = [self.cell_text(d, 0, 0, r[j], fb if j == 0 else fr, None, draw=False) for r in rows]
+            need.append(max([fh.getlength(str(c))] + cell_w) + 2 * pad)
+        extra = max(0.0, w - sum(need))
+        widths = [n + extra * n / sum(need) for n in need]
+        hh, rh = 20 + 16 + 4, 25 + 22 + 4
+        if draw:
+            px = x
+            for j, c in enumerate(cols):
+                d.text((px + pad, y + 8), str(c), font=fh, fill=self.DIM)
+                px += widths[j]
+            d.line([x, y + hh, x + w, y + hh], fill="#2a303c", width=1)
+            for i, r in enumerate(rows):
+                ry = y + hh + i * rh
+                px = x
+                for j, cell in enumerate(r):
+                    s = str(cell)
+                    col = TONE["up"] if s.startswith(("+", "▲")) else \
+                        TONE["down"] if s.startswith(("−", "-", "▼")) else self.TEXT
+                    self.cell_text(d, px + pad, ry + 11, s, fb if j == 0 else fr, col)
+                    px += widths[j]
+                d.line([x, ry + rh, x + w, ry + rh], fill="#1f242d", width=1)
+        return hh + len(rows) * rh
+
+    def b_timeline(self, d, b, x, y, w, draw):
+        when_w, dot_w, gap, lh = 250, 18, 18, 34
+        fw, ft = self.font("sb", 26), self.font("r", 26)
+        tx, tw = x + when_w + dot_w + 2 * gap, w - when_w - dot_w - 2 * gap
+        cy = y
+        for i in b["items"]:
+            wl = self.wrap(str(i["when"]), fw, when_w)
+            h = max(self.text_block(d, 0, 0, i["what"], ft, tw, None, lh, draw=False), len(wl) * lh)
+            if draw:
+                for n, wt in enumerate(wl):
+                    d.text((x + when_w - fw.getlength(wt), cy + n * lh), wt, font=fw, fill="#7aa2ff")
+                dx = x + when_w + gap
+                d.ellipse([dx, cy + 10, dx + 13, cy + 23], fill=TONE.get(i.get("tone"), TONE["accent"]))
+                self.text_block(d, tx, cy, i["what"], ft, tw, self.TEXT, lh)
+            cy += h + 20
+        return cy - y - 20
+
+    def b_bullets(self, d, b, x, y, w, draw):
+        dot = TONE.get(b.get("tone"), TONE["accent"])
+        cy = y
+        if b.get("title"):
+            if draw:
+                d.text((x, cy), b["title"], font=self.font("sb", 23), fill=dot if b.get("tone") else self.MUTED)
+            cy += 28 + 20
+        ft, lh = self.font("r", 26), 35
+        for it in b["items"]:
+            h = self.text_block(d, 0, 0, it, ft, w - 22, None, lh, draw=False)
+            if draw:
+                d.ellipse([x, cy + 13, x + 8, cy + 21], fill=dot)
+                self.text_block(d, x + 22, cy, it, ft, w - 22, self.TEXT, lh)
+            cy += h + 16
+        return cy - y - 16
+
+    def b_note(self, d, b, x, y, w, draw):
+        return self.text_block(d, x, y, b["text"], self.font("r", 24), w, TONE.get(b.get("tone"), TONE[None]),
+                               34, draw)
+
+    # ---- slide
+    def base(self, ep, seg, si):
+        from PIL import Image, ImageDraw
+        im = Image.new("RGB", (W, H), self.BG)
+        d = ImageDraw.Draw(im)
+        label = "Cold open" if si == 0 and seg.get("cold_open", True) else f"Segment {si}"
+        d.text((80, 34), f"{label}: {seg['title']}", font=self.font("m", 24), fill=self.MUTED)
+        show = f"{ep.get('show', 'Market Close')} · {ep.get('session_label', ep.get('session_date', ''))}"
+        fs = self.font("r", 20)
+        d.text((1840 - fs.getlength(show), 37), show, font=fs, fill=self.FAINT)
+        d.text((80, 84), seg.get("headline", seg["title"]), font=self.font("sb", 44), fill=self.TEXT)
+        if seg.get("subtitle"):
+            d.text((80, 146), seg["subtitle"], font=self.font("i", 24), fill=self.MUTED)
+        # grid
+        ratios = {"1": [1], "2": [1, 1], "3": [1, 1, 1], "2-1": [2, 1], "1-2": [1, 2], "3-2": [3, 2]}[
+            seg.get("layout", "1")]
+        blocks = seg.get("blocks", [])
+        gw = self.GX1 - self.GX0 - self.GAP * (len(ratios) - 1)
+        widths = [gw * r / sum(ratios) for r in ratios]
+        cy = self.GY0
+        for r0 in range(0, len(blocks), len(ratios)):
+            row = blocks[r0:r0 + len(ratios)]
+            cx = self.GX0
+            hs = []
+            for k, b in enumerate(row):
+                h = self.block(d, b, cx, cy, widths[k], draw=False)
+                self.card(d, cx, cy, widths[k], h)
+                self.block(d, b, cx, cy, widths[k], draw=True)
+                hs.append(h)
+                cx += widths[k] + self.GAP
+            cy += max(hs) + self.GAP
+        if cy - self.GAP > self.GY1 + 40:
+            print(f"  warning: segment {si} content runs {cy - self.GAP - self.GY1:.0f}px past the slide area",
+                  flush=True)
+        foot = ep.get("footer", "")
+        ff = self.font("r", 15)
+        d.text((1840 - ff.getlength(foot), 1080 - 186 - 20), foot, font=ff, fill=self.FAINT)
+        d.rectangle([0, 902, W, H], fill="#0a0c10")
+        d.line([0, 902, W, 902], fill="#1f242d", width=1)
+        return im
+
+    def frame(self, base, who, color, text, prog):
+        from PIL import ImageDraw
+        im = base.copy()
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, int(W * prog / 100), 4], fill="#2fbf71")
+        fw = self.font("b", 22)
+        x = 80
+        for ch in who:
+            d.text((x, 936), ch, font=fw, fill=color)
+            x += fw.getlength(ch) + 1.5
+        self.text_block(d, 256, 930, text, self.font("r", 31), 1840 - 256, "#f1f3f6", 43)
+        return im
+
+
+def draw_frames_pillow(ep, timeline, total, work: Path, only=None, fonts_cache=None):
+    S = PilSlides(ensure_fonts(Path(fonts_cache or os.path.expanduser("~/.cache/market-podcast-fonts"))))
+    hosts = list(ep["hosts"])
+    frames, bases = [], {}
+    for k, x in enumerate(timeline):
+        if only is not None and k not in only:
+            continue
+        seg = ep["segments"][x["seg"]]
+        line = seg["lines"][x["line"]]
+        if x["seg"] not in bases:
+            bases[x["seg"]] = S.base(ep, seg, x["seg"])
+        color = HOST_COLOR[hosts.index(line["host"]) % len(HOST_COLOR)]
+        im = S.frame(bases[x["seg"]], line["host"], color, line["text"], 100 * x["start"] / total)
+        f = work / f"f{k:04d}.jpg"
+        im.save(f, quality=92)
+        frames.append(f)
+    return frames
+
+
+def draw_frames(ep, timeline, total, work: Path, only=None, engine="auto"):
+    if engine == "pillow" or (engine == "auto" and not find_browser()):
+        print("slides: drawn with Pillow (no browser needed)", flush=True)
+        return draw_frames_pillow(ep, timeline, total, work, only)
+    return draw_frames_browser(ep, timeline, total, work, only)
+
+
+def draw_frames_browser(ep: dict, timeline: list, total: float, work: Path, only: set | None = None):
     from playwright.sync_api import sync_playwright
     hosts = list(ep["hosts"])
     exe = find_browser()
-    print(f"browser: {exe or 'Playwright default'}", flush=True)
+    print(f"slides: drawn in browser {exe or 'Playwright default'}", flush=True)
     frames = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
@@ -330,7 +673,22 @@ def draw_frames(ep: dict, timeline: list, total: float, work: Path, only: set | 
 
 
 # ------------------------------------------------------------------ video
+def ffmpeg_exe() -> str:
+    """$FFMPEG, then ffmpeg on PATH, then the static build from `pip install imageio-ffmpeg`."""
+    if os.environ.get("FFMPEG"):
+        return os.environ["FFMPEG"]
+    if shutil.which("ffmpeg"):
+        return shutil.which("ffmpeg")
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except ImportError:
+        sys.exit("no ffmpeg: install one, or run: pip install imageio-ffmpeg")
+
+
 def run(cmd):
+    if cmd[0] == "ffmpeg":
+        cmd = [ffmpeg_exe()] + cmd[1:]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit(f"command failed: {' '.join(cmd[:6])}...\n{r.stderr[-2000:]}")
@@ -369,6 +727,9 @@ def main():
     ap.add_argument("--work", default=None)
     ap.add_argument("--frames-only", action="store_true",
                     help="skip TTS; draw the first line of every segment with fake timing, for a look")
+    ap.add_argument("--engine", choices=["auto", "pillow", "browser"], default="pillow",
+                    help="how slides are drawn: pillow (default, no browser), browser (Playwright + Chromium), "
+                         "or auto (browser if one is installed, else pillow)")
     a = ap.parse_args()
     ep = json.loads(Path(a.episode).read_text())
     out = Path(a.out).resolve()
@@ -382,7 +743,7 @@ def main():
                 timeline.append({"seg": si, "line": li, "start": t, "end": t + 5})
                 t += 5
         firsts = {k for k, x in enumerate(timeline) if x["line"] == 0}
-        frames = draw_frames(ep, timeline, t, work, only=firsts)
+        frames = draw_frames(ep, timeline, t, work, only=firsts, engine=a.engine)
         for f in frames:
             shutil.copy(f, out.parent / f"preview-{f.name}")
         print("previews:", [str(out.parent / f"preview-{f.name}") for f in frames])
@@ -391,7 +752,8 @@ def main():
     print("synthesizing speech ...", flush=True)
     timeline, total = synthesize(ep, Path(a.models), work)
     print(f"audio {total/60:.1f} min; drawing {len(timeline)} frames ...", flush=True)
-    frames = draw_frames(ep, timeline, total, work)
+    print(f"ffmpeg: {ffmpeg_exe()}", flush=True)
+    frames = draw_frames(ep, timeline, total, work, engine=a.engine)
     print("encoding ...", flush=True)
     encode(timeline, frames, total, work, out)
     (out.with_suffix(".timeline.json")).write_text(json.dumps(
