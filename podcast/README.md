@@ -5,8 +5,12 @@ Turns an episode script (JSON) into a narrated 1080p MP4: two synthesized hosts 
 ## Setup (once per machine)
 
 ```
-pip install kokoro-onnx soundfile playwright   # add --break-system-packages if pip asks
-# needs ffmpeg and a Chrome/Chromium; set CHROME=/path/to/chrome if it isn't on PATH
+pip install kokoro-onnx soundfile                       # add --break-system-packages if pip asks
+python3 -c "import playwright" 2>/dev/null || pip install playwright
+# needs ffmpeg and a Chrome/Chromium. The script finds one on its own: $CHROME, then browsers
+# preinstalled under $PLAYWRIGHT_BROWSERS_PATH or /opt/pw-browsers (any build), then PATH.
+# Don't upgrade an installed playwright or run `playwright install`: a newer playwright looks for a
+# newer browser build than the one on the machine, and its download hosts may be blocked.
 ```
 
 The voice model (~350 MB) downloads from GitHub on first run into `~/.cache/kokoro` (or `--models DIR`).

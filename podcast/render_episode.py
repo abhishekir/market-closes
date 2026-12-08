@@ -269,11 +269,38 @@ def slide_html(ep: dict, seg: dict, si: int) -> str:
 </body></html>"""
 
 
+def find_browser() -> str | None:
+    """A Chrome/Chromium binary already on this machine, whatever Playwright version is installed.
+
+    Order: $CHROME; browsers preinstalled under $PLAYWRIGHT_BROWSERS_PATH (or /opt/pw-browsers,
+    ~/.cache/ms-playwright), newest build first; then Chrome/Chromium on PATH. Returns None to let
+    Playwright use its own bundled browser.
+    """
+    import glob
+    if os.environ.get("CHROME"):
+        return os.environ["CHROME"]
+    roots = [os.environ.get("PLAYWRIGHT_BROWSERS_PATH"), "/opt/pw-browsers",
+             os.path.expanduser("~/.cache/ms-playwright")]
+    pats = ["chromium-*/chrome-linux*/chrome", "chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell",
+            "chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium"]
+    def build(p):
+        m = re.search(r"-(\d+)/", p)
+        return int(m.group(1)) if m else 0
+    for root in filter(None, roots):
+        found = [p for pat in pats for p in glob.glob(os.path.join(root, pat)) if os.access(p, os.X_OK)]
+        if found:
+            return max(found, key=build)
+    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+        if shutil.which(name):
+            return shutil.which(name)
+    return None
+
+
 def draw_frames(ep: dict, timeline: list, total: float, work: Path, only: set | None = None):
     from playwright.sync_api import sync_playwright
     hosts = list(ep["hosts"])
-    exe = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chromium") \
-        or shutil.which("chromium-browser")
+    exe = find_browser()
+    print(f"browser: {exe or 'Playwright default'}", flush=True)
     frames = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
