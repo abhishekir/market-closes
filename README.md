@@ -10,3 +10,11 @@ Why it exists: the Claude scheduled task can't reach price APIs from its sandbox
 - Optional: add a free Finnhub key as repo secret `FINNHUB_API_KEY` to get a third fallback.
 
 The file holds tickers and prices only: no positions or sizes.
+
+## Timing
+
+GitHub starts scheduled runs on this repo hours late, so three things start a fetch:
+- `closes-waiter.yml`, scheduled every 30 minutes through the US trading day: the first run that starts within about 5h40m of the close sleeps until 4:12 PM New York time and fetches (`wait_for_close.py`). This is the one the 3:07 PM PT brief relies on.
+- A push to `trigger/` runs `closes.yml` at once (handy from a chat session).
+- `closes.yml`'s own schedule after the close, as a late backstop.
+

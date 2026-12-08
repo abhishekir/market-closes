@@ -1,0 +1,52 @@
+name: closes-waiter
+
+# GitHub starts scheduled runs on this repo hours late, so this is scheduled every
+# 30 minutes through the US trading day. The first run that starts within about
+# 5h40m of the close sleeps until 4:12 PM New York time and then fetches; the rest
+# exit in seconds (too early, or today's file is already complete).
+# Runner time is free for public repositories.
+on:
+  schedule:
+    - cron: "7,37 12-21 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: closes-waiter
+  cancel-in-progress: false
+
+jobs:
+  wait-and-fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for the close
+        id: plan
+        run: python3 wait_for_close.py
+
+      - uses: actions/setup-python@v5
+        if: steps.plan.outputs.fetch == 'true'
+        with:
+          python-version: "3.12"
+
+      - if: steps.plan.outputs.fetch == 'true'
+        run: pip install --quiet --upgrade yfinance
+
+      - name: Fetch closes
+        if: steps.plan.outputs.fetch == 'true'
+        run: python fetch_closes.py
+
+      - name: Commit
+        if: steps.plan.outputs.fetch == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "closes $(TZ=America/New_York date +%F) $(TZ=America/New_York date +%H:%M) (waiter)"
+          git pull --rebase --quiet
+          git push
