@@ -11,7 +11,8 @@ episode.json:
     {"title": "Cold open", "subtitle": "optional claim line",
      "layout": "1" | "2" | "2-1" | "1-2" | "3",
      "blocks": [ <block>, ... ],
-     "lines": [ {"host": "JORDAN", "text": "caption text", "say": "optional spoken text"} ]}
+     "lines": [ {"host": "JORDAN", "text": "caption text", "say": "optional spoken text",
+                 "pause": optional seconds of silence after the line, "speed": optional voice speed} ]}
   ],
   "footer": "small text on every slide (sources key etc.)"
 }
@@ -99,9 +100,10 @@ def synthesize(ep: dict, models: Path, work: Path):
             i += 1
             voice = hosts[line["host"]]
             text = line.get("say") or speakable(line["text"])
-            audio, sr = k.create(text, voice=voice, speed=speed, lang="en-us")
+            audio, sr = k.create(text, voice=voice, speed=float(line.get("speed", speed)), lang="en-us")
             assert sr == SR, sr
-            gap = LINE_GAP + (SEGMENT_GAP if li == len(seg["lines"]) - 1 else 0.0)
+            gap = float(line["pause"]) if "pause" in line else \
+                LINE_GAP + (SEGMENT_GAP if li == len(seg["lines"]) - 1 else 0.0)
             audio = np.concatenate([audio.astype("float32"), np.zeros(int(gap * SR), "float32")])
             dur = len(audio) / SR
             timeline.append({"seg": si, "line": li, "start": t, "end": t + dur})
