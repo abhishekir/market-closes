@@ -25,7 +25,7 @@ Speed on 2 CPU cores: about 1 minute of rendering per minute of episode, almost 
 {
   "show": "Market Close",
   "session_label": "Mon Dec 7, 2026 · 4:00 PM ET closes · Normal day",
-  "hosts": {"JORDAN": "am_michael", "ALEX": "af_heart"},
+  "hosts": {"ALEX": "af_heart", "JORDAN": "af_bella"},
   "footer": "Closes: closes file · † single source · Analysis only",
   "segments": [
     {"title": "Cold open", "headline": "A declarative sentence", "subtitle": "optional claim",
@@ -40,3 +40,5 @@ Speed on 2 CPU cores: about 1 minute of rendering per minute of episode, almost 
 - `layout`: `1`, `2`, `3`, `2-1`, `1-2`, `3-2` (column ratios). With `1`, blocks stack.
 - Block types: `stats`, `bars` (signed values, zero axis), `groups` (chips per group), `table`, `timeline`, `bullets`, `note`. Tones: `up`, `down`, `flat`, `accent`, `warn`. See the docstring in `render_episode.py`.
 - Voices: any Kokoro voice name, e.g. `am_michael`, `af_heart`, `am_adam`, `af_bella`, `bm_george`.
+- Pacing: a line may set `"pause"` (seconds of silence after it; default 0.3, plus 0.7 at a segment's end) and `"speed"` (overrides the episode speed for that line).
+- Reference episode: `examples/episode-2026-12-08.json` (built by `examples/build_dec8.py`) is the story-first style: stories about the holdings, rounded spoken numbers, exact figures on slides only.
