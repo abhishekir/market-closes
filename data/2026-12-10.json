@@ -1,6 +1,6 @@
 {
  "session_date": "2026-12-10",
- "generated_at": "2026-12-11T00:21:58-05:00",
+ "generated_at": "2026-12-11T05:13:00-05:00",
  "tickers": {
   "SPY": {
    "close": 703.5,
@@ -448,9 +448,9 @@
    "close": 26.23,
    "prev_close": 20.73,
    "pct": 26.5316,
-   "open": 0.0,
-   "high": 0.0,
-   "low": 0.0,
+   "open": 21.7,
+   "high": 26.53,
+   "low": 19.89,
    "volume": 0,
    "bar_date": "2026-12-10",
    "source": "yahoo"
