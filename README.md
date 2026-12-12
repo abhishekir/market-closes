@@ -13,8 +13,8 @@ The file holds tickers and prices only: no positions or sizes.
 
 ## Timing
 
-GitHub starts scheduled runs on this repo hours late, so three things start a fetch:
-- `closes-waiter.yml`, scheduled every 30 minutes through the US trading day: the first run that starts within about 5h40m of the close sleeps until 4:12 PM New York time and fetches (`wait_for_close.py`). This is the one the 3:07 PM PT brief relies on.
-- A push to `trigger/` runs `closes.yml` at once (handy from a chat session).
+GitHub starts scheduled runs on this repo hours late, so the fetch is started by a push instead:
+- A Claude scheduled task, "Start market-closes fetch after the close", runs weekdays at 1:22 PM PT. If today's file isn't there yet, it pushes `trigger/last-run.txt`, which runs `closes.yml` at once; the file lands about 40 seconds later. This is the one the 3:07 PM PT brief relies on.
+- Any push to `trigger/` does the same (handy from a chat session).
 - `closes.yml`'s own schedule after the close, as a late backstop.
 
