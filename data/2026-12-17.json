@@ -1,0 +1,476 @@
+{
+ "session_date": "2026-12-17",
+ "generated_at": "2026-12-17T16:23:15-05:00",
+ "tickers": {
+  "SPY": {
+   "close": 719.05,
+   "prev_close": 696.15,
+   "pct": 3.2895,
+   "open": 704.91,
+   "high": 719.24,
+   "low": 704.87,
+   "volume": 69793334,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "QQQ": {
+   "close": 667.39,
+   "prev_close": 638.94,
+   "pct": 4.4527,
+   "open": 650.732,
+   "high": 667.68,
+   "low": 650.19,
+   "volume": 56203271,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "SMH": {
+   "close": 468.28,
+   "prev_close": 432.29,
+   "pct": 8.3254,
+   "open": 447.928,
+   "high": 468.88,
+   "low": 447.864,
+   "volume": 13759585,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "ANET": {
+   "close": 219.67,
+   "prev_close": 204.11,
+   "pct": 7.6233,
+   "open": 211.0,
+   "high": 219.93,
+   "low": 208.695,
+   "volume": 8555357,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "AVGO": {
+   "close": 389.05,
+   "prev_close": 360.68,
+   "pct": 7.8657,
+   "open": 369.91,
+   "high": 389.64,
+   "low": 368.0,
+   "volume": 40832015,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "TSLA": {
+   "close": 376.03,
+   "prev_close": 363.56,
+   "pct": 3.43,
+   "open": 373.065,
+   "high": 381.11,
+   "low": 371.08,
+   "volume": 25307004,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "GOOG": {
+   "close": 275.29,
+   "prev_close": 261.96,
+   "pct": 5.0886,
+   "open": 267.025,
+   "high": 276.49,
+   "low": 266.915,
+   "volume": 27226321,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "AMZN": {
+   "close": 259.43,
+   "prev_close": 250.29,
+   "pct": 3.6518,
+   "open": 254.67,
+   "high": 260.3,
+   "low": 253.87,
+   "volume": 45298074,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "SCHG": {
+   "close": 32.68,
+   "prev_close": 31.34,
+   "pct": 4.2757,
+   "open": 31.91,
+   "high": 32.68,
+   "low": 31.9,
+   "volume": 10967723,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "VOO": {
+   "close": 661.04,
+   "prev_close": 639.83,
+   "pct": 3.3149,
+   "open": 647.99,
+   "high": 661.1,
+   "low": 647.77,
+   "volume": 13272139,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "NVDA": {
+   "close": 137.77,
+   "prev_close": 123.28,
+   "pct": 11.7537,
+   "open": 130.4099,
+   "high": 138.46,
+   "low": 130.39,
+   "volume": 377727057,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "AMD": {
+   "close": 507.18,
+   "prev_close": 454.45,
+   "pct": 11.603,
+   "open": 473.09,
+   "high": 509.38,
+   "low": 471.96,
+   "volume": 30650388,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "QCOM": {
+   "close": 168.01,
+   "prev_close": 157.21,
+   "pct": 6.8698,
+   "open": 162.01,
+   "high": 168.48,
+   "low": 161.25,
+   "volume": 13563396,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "ARM": {
+   "close": 192.6,
+   "prev_close": 170.79,
+   "pct": 12.7701,
+   "open": 181.895,
+   "high": 192.77,
+   "low": 181.22,
+   "volume": 12476580,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "MRVL": {
+   "close": 176.685,
+   "prev_close": 159.15,
+   "pct": 11.0179,
+   "open": 165.11,
+   "high": 176.91,
+   "low": 164.66,
+   "volume": 30733229,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "MU": {
+   "close": 859.81,
+   "prev_close": 801.79,
+   "pct": 7.2363,
+   "open": 816.645,
+   "high": 863.67,
+   "low": 811.67,
+   "volume": 45610765,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "SNDK": {
+   "close": 96.55,
+   "prev_close": 92.01,
+   "pct": 4.9342,
+   "open": 96.13,
+   "high": 98.44,
+   "low": 93.1,
+   "volume": 102138029,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "TSM": {
+   "close": 357.07,
+   "prev_close": 333.4,
+   "pct": 7.0996,
+   "open": 344.81,
+   "high": 357.82,
+   "low": 343.7,
+   "volume": 15592765,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "INTC": {
+   "close": 58.59,
+   "prev_close": 53.65,
+   "pct": 9.2078,
+   "open": 54.93,
+   "high": 58.83,
+   "low": 54.87,
+   "volume": 108843130,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "ASML": {
+   "close": 1396.2,
+   "prev_close": 1329.46,
+   "pct": 5.0201,
+   "open": 1378.61,
+   "high": 1400.02,
+   "low": 1376.8,
+   "volume": 1829099,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "AMAT": {
+   "close": 326.57,
+   "prev_close": 304.9,
+   "pct": 7.1073,
+   "open": 320.01,
+   "high": 327.51,
+   "low": 317.8164,
+   "volume": 8301519,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "LRCX": {
+   "close": 199.65,
+   "prev_close": 184.87,
+   "pct": 7.9948,
+   "open": 195.48,
+   "high": 200.23,
+   "low": 194.24,
+   "volume": 13571962,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "KLAC": {
+   "close": 151.3,
+   "prev_close": 140.91,
+   "pct": 7.3735,
+   "open": 148.47,
+   "high": 151.74,
+   "low": 146.805,
+   "volume": 12249944,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "SNPS": {
+   "close": 474.32,
+   "prev_close": 451.12,
+   "pct": 5.1428,
+   "open": 465.0,
+   "high": 475.0,
+   "low": 462.4,
+   "volume": 1784189,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "CDNS": {
+   "close": 322.16,
+   "prev_close": 307.23,
+   "pct": 4.8595,
+   "open": 318.45,
+   "high": 324.65,
+   "low": 312.47,
+   "volume": 2174885,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "AAPL": {
+   "close": 328.73,
+   "prev_close": 326.57,
+   "pct": 0.6614,
+   "open": 326.05,
+   "high": 329.9,
+   "low": 324.96,
+   "volume": 61463615,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "MSFT": {
+   "close": 439.2,
+   "prev_close": 422.29,
+   "pct": 4.0044,
+   "open": 431.29,
+   "high": 441.9599,
+   "low": 431.2,
+   "volume": 34985687,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "META": {
+   "close": 703.8,
+   "prev_close": 677.91,
+   "pct": 3.8191,
+   "open": 692.03,
+   "high": 712.45,
+   "low": 687.5,
+   "volume": 16901850,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "NFLX": {
+   "close": 60.48,
+   "prev_close": 59.6,
+   "pct": 1.4765,
+   "open": 59.95,
+   "high": 60.69,
+   "low": 59.23,
+   "volume": 41887159,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "ORCL": {
+   "close": 120.01,
+   "prev_close": 112.42,
+   "pct": 6.7515,
+   "open": 116.85,
+   "high": 121.06,
+   "low": 116.491,
+   "volume": 41223736,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "CRM": {
+   "close": 159.24,
+   "prev_close": 156.77,
+   "pct": 1.5756,
+   "open": 157.16,
+   "high": 159.57,
+   "low": 155.825,
+   "volume": 10620918,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "NOW": {
+   "close": 79.14,
+   "prev_close": 75.91,
+   "pct": 4.255,
+   "open": 77.0,
+   "high": 79.195,
+   "low": 76.61,
+   "volume": 18330040,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "ADBE": {
+   "close": 202.45,
+   "prev_close": 201.28,
+   "pct": 0.5813,
+   "open": 201.45,
+   "high": 203.29,
+   "low": 198.6105,
+   "volume": 4767712,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "INTU": {
+   "close": 274.02,
+   "prev_close": 269.89,
+   "pct": 1.5302,
+   "open": 270.855,
+   "high": 276.99,
+   "low": 269.76,
+   "volume": 3617559,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "PANW": {
+   "close": 465.99,
+   "prev_close": 455.27,
+   "pct": 2.3546,
+   "open": 461.37,
+   "high": 466.89,
+   "low": 451.73,
+   "volume": 5859435,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "CRWD": {
+   "close": 241.1,
+   "prev_close": 235.13,
+   "pct": 2.539,
+   "open": 239.2501,
+   "high": 242.625,
+   "low": 234.61,
+   "volume": 9520176,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "DELL": {
+   "close": 349.76,
+   "prev_close": 322.7,
+   "pct": 8.3855,
+   "open": 337.75,
+   "high": 351.5799,
+   "low": 336.5,
+   "volume": 6064233,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "SPCX": {
+   "close": 152.41,
+   "prev_close": 147.21,
+   "pct": 3.5324,
+   "open": 148.555,
+   "high": 152.71,
+   "low": 145.71,
+   "volume": 112934810,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  }
+ },
+ "indices": {
+  "sp500": {
+   "close": 7196.6001,
+   "prev_close": 6974.0801,
+   "pct": 3.1907,
+   "open": 7055.4702,
+   "high": 7198.5,
+   "low": 7055.4702,
+   "volume": 3696778000,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "nasdaq100": {
+   "close": 27406.2949,
+   "prev_close": 26252.6797,
+   "pct": 4.3943,
+   "open": 26744.6094,
+   "high": 27411.2754,
+   "low": 26715.6602,
+   "volume": 1870821000,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  },
+  "vix": {
+   "close": 20.27,
+   "prev_close": 23.77,
+   "pct": -14.7244,
+   "open": 22.76,
+   "high": 22.76,
+   "low": 20.05,
+   "volume": 0,
+   "bar_date": "2026-12-17",
+   "source": "yahoo"
+  }
+ },
+ "treasury_10y": {
+  "date": "2026-12-17",
+  "value": 4.99,
+  "prev_date": "2026-12-16",
+  "prev_value": 4.9,
+  "source": "treasury.gov"
+ },
+ "missing": [],
+ "counts": {
+  "tickers": 38,
+  "have": 38,
+  "by_source": {
+   "yahoo": 38,
+   "stooq": 0,
+   "finnhub": 0
+  }
+ }
+}
