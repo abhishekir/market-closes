@@ -1,15 +1,15 @@
 {
  "session_date": "2026-12-22",
- "generated_at": "2026-12-22T16:23:13-05:00",
+ "generated_at": "2026-12-22T19:26:44-05:00",
  "tickers": {
   "SPY": {
-   "close": 728.566,
+   "close": 728.7,
    "prev_close": 731.48,
-   "pct": -0.3984,
+   "pct": -0.38,
    "open": 728.9,
    "high": 729.05,
    "low": 724.55,
-   "volume": 40170560,
+   "volume": 41289498,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -20,7 +20,7 @@
    "open": 670.19,
    "high": 670.27,
    "low": 663.36,
-   "volume": 36998639,
+   "volume": 37377062,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -31,7 +31,7 @@
    "open": 444.52,
    "high": 445.25,
    "low": 437.59,
-   "volume": 9169089,
+   "volume": 9423071,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -42,7 +42,7 @@
    "open": 222.99,
    "high": 226.735,
    "low": 221.1,
-   "volume": 6277716,
+   "volume": 6338218,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -50,10 +50,10 @@
    "close": 388.94,
    "prev_close": 399.79,
    "pct": -2.7139,
-   "open": 385.095,
+   "open": 384.85,
    "high": 389.69,
    "low": 378.66,
-   "volume": 24186922,
+   "volume": 24454247,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -61,10 +61,10 @@
    "close": 392.16,
    "prev_close": 391.54,
    "pct": 0.1583,
-   "open": 387.29,
+   "open": 387.3,
    "high": 393.13,
    "low": 382.68,
-   "volume": 18046016,
+   "volume": 18297834,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -75,7 +75,7 @@
    "open": 283.57,
    "high": 286.25,
    "low": 282.56,
-   "volume": 13347370,
+   "volume": 13385606,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -83,10 +83,10 @@
    "close": 272.83,
    "prev_close": 269.62,
    "pct": 1.1906,
-   "open": 270.795,
+   "open": 270.61,
    "high": 273.0,
    "low": 269.88,
-   "volume": 36600218,
+   "volume": 39931937,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -97,7 +97,7 @@
    "open": 33.22,
    "high": 33.2656,
    "low": 32.99,
-   "volume": 8203491,
+   "volume": 8214393,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -108,7 +108,7 @@
    "open": 670.16,
    "high": 670.32,
    "low": 666.19,
-   "volume": 7442031,
+   "volume": 11399634,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -119,7 +119,7 @@
    "open": 134.91,
    "high": 136.45,
    "low": 133.89,
-   "volume": 198927672,
+   "volume": 203071043,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -130,7 +130,7 @@
    "open": 479.3,
    "high": 479.75,
    "low": 463.0184,
-   "volume": 24586000,
+   "volume": 24680402,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -141,7 +141,7 @@
    "open": 161.2,
    "high": 162.33,
    "low": 157.71,
-   "volume": 9559195,
+   "volume": 10286942,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -149,10 +149,10 @@
    "close": 187.13,
    "prev_close": 197.2,
    "pct": -5.1065,
-   "open": 186.36,
+   "open": 186.425,
    "high": 188.23,
    "low": 182.11,
-   "volume": 5440682,
+   "volume": 5444515,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -163,7 +163,7 @@
    "open": 164.505,
    "high": 164.62,
    "low": 157.47,
-   "volume": 24196833,
+   "volume": 25280739,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -174,7 +174,7 @@
    "open": 758.13,
    "high": 777.4,
    "low": 747.85,
-   "volume": 28692297,
+   "volume": 28900572,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -185,7 +185,7 @@
    "open": 85.255,
    "high": 86.62,
    "low": 83.67,
-   "volume": 82577781,
+   "volume": 83119602,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -196,7 +196,7 @@
    "open": 342.89,
    "high": 347.18,
    "low": 341.33,
-   "volume": 10408528,
+   "volume": 10445459,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -207,7 +207,7 @@
    "open": 57.305,
    "high": 57.305,
    "low": 55.44,
-   "volume": 86120062,
+   "volume": 86968741,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -215,10 +215,10 @@
    "close": 1350.0,
    "prev_close": 1408.5601,
    "pct": -4.1574,
-   "open": 1345.55,
+   "open": 1345.104,
    "high": 1353.87,
    "low": 1330.5,
-   "volume": 1416859,
+   "volume": 1419018,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -229,7 +229,7 @@
    "open": 297.68,
    "high": 301.32,
    "low": 292.5801,
-   "volume": 6705931,
+   "volume": 6747958,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -240,7 +240,7 @@
    "open": 178.175,
    "high": 180.7,
    "low": 175.45,
-   "volume": 11656470,
+   "volume": 11712988,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -251,7 +251,7 @@
    "open": 138.425,
    "high": 139.47,
    "low": 135.5,
-   "volume": 9744300,
+   "volume": 11126784,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -262,7 +262,7 @@
    "open": 463.85,
    "high": 465.22,
    "low": 419.815,
-   "volume": 2988332,
+   "volume": 3008811,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -273,7 +273,7 @@
    "open": 315.0,
    "high": 315.0,
    "low": 276.845,
-   "volume": 3901476,
+   "volume": 3906002,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -284,7 +284,7 @@
    "open": 345.025,
    "high": 345.6,
    "low": 340.72,
-   "volume": 32176324,
+   "volume": 32482204,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -295,7 +295,7 @@
    "open": 460.495,
    "high": 462.65,
    "low": 455.3501,
-   "volume": 16920682,
+   "volume": 18166443,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -306,7 +306,7 @@
    "open": 730.045,
    "high": 735.86,
    "low": 725.0801,
-   "volume": 11785991,
+   "volume": 11948904,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -317,7 +317,7 @@
    "open": 63.385,
    "high": 64.24,
    "low": 62.91,
-   "volume": 28335171,
+   "volume": 32200021,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -326,9 +326,9 @@
    "prev_close": 120.98,
    "pct": -2.4136,
    "open": 117.755,
-   "high": 118.88,
+   "high": 118.8527,
    "low": 116.132,
-   "volume": 22212093,
+   "volume": 25936442,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -339,7 +339,7 @@
    "open": 155.465,
    "high": 156.4408,
    "low": 152.72,
-   "volume": 8501151,
+   "volume": 8508323,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -350,7 +350,7 @@
    "open": 78.01,
    "high": 79.05,
    "low": 77.51,
-   "volume": 15467022,
+   "volume": 15845069,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -361,7 +361,7 @@
    "open": 204.82,
    "high": 207.5,
    "low": 203.82,
-   "volume": 3737146,
+   "volume": 3740962,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -372,7 +372,7 @@
    "open": 280.0,
    "high": 283.45,
    "low": 275.41,
-   "volume": 3894894,
+   "volume": 4045181,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -383,7 +383,7 @@
    "open": 490.115,
    "high": 496.43,
    "low": 483.59,
-   "volume": 5834503,
+   "volume": 5837266,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -394,7 +394,7 @@
    "open": 254.09,
    "high": 256.88,
    "low": 249.65,
-   "volume": 6850651,
+   "volume": 6925330,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -403,9 +403,9 @@
    "prev_close": 355.68,
    "pct": -1.9568,
    "open": 342.75,
-   "high": 349.49,
+   "high": 349.4899,
    "low": 335.3269,
-   "volume": 4578290,
+   "volume": 4707987,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
@@ -416,7 +416,7 @@
    "open": 151.045,
    "high": 152.6,
    "low": 146.95,
-   "volume": 83067365,
+   "volume": 85799024,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   }
@@ -440,14 +440,14 @@
    "open": 27504.8418,
    "high": 27551.2227,
    "low": 27290.3809,
-   "volume": 1413148000,
+   "volume": 1468391000,
    "bar_date": "2026-12-22",
    "source": "yahoo"
   },
   "vix": {
-   "close": 17.34,
+   "close": 17.35,
    "prev_close": 17.0,
-   "pct": 2.0,
+   "pct": 2.0588,
    "open": 17.5,
    "high": 18.22,
    "low": 17.08,
