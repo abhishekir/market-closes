@@ -68,6 +68,23 @@ def speakable(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+LETTERS = re.compile(r"(?<!\w)[A-Z](?: [A-Z])+(?=(?:['’]?s)?(?![\w/]))")
+# At the start of a sentence "A" may be the word "a" ("A G P U cluster"). It is the letter before a vowel-sounding
+# letter (the word would be "an" there) and in these names.
+LETTER_A = re.compile(r"A (?:[AEFHILMNORSX]|P I|W S|G I|C L|T M|T and T|(?:P|D R)(?! [A-Z]\b))")
+
+
+def letter_a(s: str) -> str:
+    """The voice reads a spaced-out "A" as the word "a" ("uh W S"); "eigh" makes it say the letter's name."""
+    def fix(m):
+        run, before = m.group(), s[:m.start()].rstrip()
+        if run in ("A I", "A P I"):
+            return run.replace(" ", "")  # read correctly as one word
+        word = run[0] == "A" and (not before or before[-1] in ".!?:(\"'“‘") and not LETTER_A.match(s, m.start())
+        return "A" * word + run[word:].replace("A", "eigh")
+    return LETTERS.sub(fix, s)
+
+
 # ------------------------------------------------------------------ TTS
 def ensure_models(d: Path) -> tuple[Path, Path]:
     d.mkdir(parents=True, exist_ok=True)
@@ -99,7 +116,7 @@ def synthesize(ep: dict, models: Path, work: Path):
         for li, line in enumerate(seg["lines"]):
             i += 1
             voice = hosts[line["host"]]
-            text = line.get("say") or speakable(line["text"])
+            text = letter_a(line.get("say") or speakable(line["text"]))
             audio, sr = k.create(text, voice=voice, speed=float(line.get("speed", speed)), lang="en-us")
             assert sr == SR, sr
             gap = float(line["pause"]) if "pause" in line else \
@@ -346,6 +363,14 @@ class PilSlides:
     def wrap(self, text: str, font, width: float) -> list[str]:
         words, lines, cur = str(text).split(), [], ""
         for wd in words:
+            while font.getlength(wd) > width and len(wd) > 1:  # one word wider than the line: break it
+                n = max(1, sum(font.getlength(wd[:k]) <= width for k in range(1, len(wd))))
+                n = max(wd.rfind("-", 0, n), wd.rfind("/", 0, n)) + 1 or n  # after a hyphen or slash if there is one
+                if cur:
+                    lines.append(cur)
+                    cur = ""
+                lines.append(wd[:n])
+                wd = wd[n:]
             t = (cur + " " + wd).strip()
             if font.getlength(t) <= width or not cur:
                 cur = t
@@ -362,6 +387,21 @@ class PilSlides:
             for n, ln in enumerate(lines):
                 d.text((x, y + n * lh), ln, font=font, fill=color)
         return len(lines) * lh
+
+    def fit(self, text, w: str, size: int, width: float, low: int, lines: int = 1):
+        """(font, lines) for text: unchanged if it fits on one line, else smaller, else wrapped at the low size.
+
+        With lines > 1, wrapping onto up to that many lines comes before going below three quarters of the size."""
+        text = str(text)
+        for z in range(size, low - 1, -1):
+            f = self.font(w, z)
+            if f.getlength(text) <= width:
+                return f, [text]
+            if lines > 1 and z <= size * 0.75:
+                ls = self.wrap(text, f, width)
+                if len(ls) <= lines:
+                    return f, ls
+        return f, self.wrap(text, f, width)
 
     def cell_text(self, d, x, y, s, font, color, draw=True):
         """Text that may start with a tag emoji (drawn as a dot)."""
@@ -384,15 +424,20 @@ class PilSlides:
         cy = y + self.PADY
         title = b.get("title")
         if title and t != "bullets":
-            if draw:
-                d.text((ix, cy), title, font=self.font("sb", 23), fill=self.MUTED)
-            cy += 28 + 20
+            cy += self.block_title(d, ix, cy, title, iw, self.MUTED, draw)
         fn = getattr(self, "b_" + t, None)
         if fn is None:
             raise ValueError(f"unknown block type {t}")
         cy += fn(d, b, ix, cy, iw, draw)
         h = cy + self.PADY - y
         return h
+
+    def block_title(self, d, x, y, title, w, color, draw):
+        f, lines = self.fit(title, "sb", 23, w, 18)
+        if draw:
+            for n, ln in enumerate(lines):
+                d.text((x, y + n * 28), ln, font=f, fill=color)
+        return 28 * len(lines) + 20
 
     def card(self, d, x, y, w, h):
         d.rounded_rectangle([x, y, x + w, y + h], radius=14, fill=self.CARD, outline=self.CARD_LINE, width=1)
@@ -406,10 +451,14 @@ class PilSlides:
         for r0 in range(0, len(cards), ncol):
             row = cards[r0:r0 + ncol]
             hs = []
+            labs = [self.fit(c.get("label", ""), "r", 21, cw - 30, 18) for c in row]
+            vals = [self.fit(c["value"], "b", 58, cw - 30, 30) for c in row]
+            lab_h = 26 * max(len(ls) for _, ls in labs)
+            val_h = max(70 if len(ls) == 1 else 36 * len(ls) for _, ls in vals)
             for c in row:
                 sub_h = self.text_block(d, 0, 0, c.get("sub", ""), self.font("r", 19), cw - 52, None, 25, draw=False) \
                     if c.get("sub") else 0
-                hs.append(24 + 26 + 6 + 70 + (6 + sub_h if sub_h else 0) + 24)
+                hs.append(24 + lab_h + 6 + val_h + (6 + sub_h if sub_h else 0) + 24)
             rh = max(hs)
             if draw:
                 for k, c in enumerate(row):
@@ -418,11 +467,14 @@ class PilSlides:
                     d.rounded_rectangle([tx, ty, tx + cw, ty + rh], radius=10, fill=self.TILE)
                     inner = hs[k]
                     oy = ty + (rh - inner) / 2 + 24
-                    d.text((tx + 26, oy), c.get("label", ""), font=self.font("r", 21), fill=self.MUTED)
-                    d.text((tx + 26, oy + 26 + 6), str(c["value"]), font=self.font("b", 58),
-                           fill=TONE.get(c.get("tone"), TONE[None]))
+                    (fl, ll), (fv, vl) = labs[k], vals[k]
+                    for n, ln in enumerate(ll):
+                        d.text((tx + 26, oy + 26 * n), ln, font=fl, fill=self.MUTED)
+                    for n, ln in enumerate(vl):
+                        d.text((tx + 26, oy + lab_h + 6 + 36 * n + (58 - fv.size if len(vl) == 1 else 0)), ln, font=fv,
+                               fill=TONE.get(c.get("tone"), TONE[None]))
                     if c.get("sub"):
-                        self.text_block(d, tx + 26, oy + 26 + 6 + 70 + 6, c["sub"], self.font("r", 19),
+                        self.text_block(d, tx + 26, oy + lab_h + 6 + val_h + 6, c["sub"], self.font("r", 19),
                                         cw - 52, "#8a92a1", 25)
             total += rh + (gap if r0 + ncol < len(cards) else 0)
         return total
@@ -432,30 +484,39 @@ class PilSlides:
         vals = [float(r["value"]) for r in rows]
         lo, hi = min(0.0, *vals), max(0.0, *vals)
         span = (hi - lo) or 1.0
-        lab_w, val_w, gap, rh, rgap = 170, 140, 18, 40, 16
+        disps = [str(r.get("display") or (fmt_pct(float(r["value"])) if b.get("unit", "%") == "%" else
+                                          f"{float(r['value']):g}")) for r in rows]
+        fl, fs, fv = self.font("sb", 26), self.font("r", 14), self.font("sb", 26)
+        # the label and value columns widen for long text, up to a third and a quarter of the card
+        lab_w = max(170, min(w * 0.34, max(max(fl.getlength(str(r["label"])), fs.getlength(str(r.get("sub") or "")))
+                                           for r in rows)))
+        val_w = max(140, min(w * 0.26, max(fv.getlength(t) for t in disps)))
+        gap, rh, rgap = 18, 40, 16
         tx0 = x + lab_w + gap
         tw = w - lab_w - val_w - 2 * gap
         zx = tx0 + (0 - lo) / span * tw
         cy = y
-        for r in rows:
+        for r, disp in zip(rows, disps):
             v = float(r["value"])
             tone = r.get("tone") or tone_for(v)
             col = TONE[tone]
-            disp = r.get("display") or (fmt_pct(v) if b.get("unit", "%") == "%" else f"{v:g}")
             sub = r.get("sub")
-            h = rh + (18 if sub else 0)
+            fl, ll = self.fit(r["label"], "sb", 26, lab_w, 20)
+            fv, vl = self.fit(disp, "sb", 26, val_w, 18)
+            sl = self.wrap(sub, fs, lab_w) if sub else []
+            h = max(rh + 26 * (len(ll) - 1) + 18 * len(sl), 32 * len(vl))
             if draw:
-                fl = self.font("sb", 26)
-                d.text((x, cy + (6 if not sub else 0)), str(r["label"]), font=fl, fill="#c9ced8")
-                if sub:
-                    d.text((x, cy + 32), str(sub), font=self.font("r", 14), fill=self.DIM)
+                for n, ln in enumerate(ll):
+                    d.text((x, cy + (6 if not sub else 0) + 26 * n), ln, font=fl, fill="#c9ced8")
+                for n, ln in enumerate(sl):
+                    d.text((x, cy + 32 + 26 * (len(ll) - 1) + 18 * n), ln, font=fs, fill=self.DIM)
                 bx0 = tx0 + (min(0.0, v) - lo) / span * tw
                 bw = max(abs(v) / span * tw, 2)
                 ty = cy + (h - 36) / 2
                 d.rounded_rectangle([bx0, ty, bx0 + bw, ty + 36], radius=4, fill=col)
                 d.rectangle([zx - 1, ty - 4, zx + 1, ty + 40], fill="#3a4150")
-                fv = self.font("sb", 26)
-                d.text((x + w - fv.getlength(disp), cy + (h - 32) / 2), disp, font=fv, fill=col)
+                for n, ln in enumerate(vl):
+                    d.text((x + w - fv.getlength(ln), cy + (h - 32 * len(vl)) / 2 + 32 * n), ln, font=fv, fill=col)
             cy += h + rgap
         return cy - y - rgap
 
@@ -467,9 +528,13 @@ class PilSlides:
         cy = y
         for g in b["groups"]:
             chips = []
+            fn, names = self.fit(g["name"], "sb", 23, name_w + 8, 18)
             for i in g["items"]:
                 v = float(i["value"])
                 lab, val = str(i["label"]), fmt_pct(v)
+                room = cw - 40 - fc.getlength(val)
+                while len(lab) > 1 and fb.getlength(lab) > room:  # a chip is one line: shorten the name
+                    lab = lab.rstrip("…")[:-1].rstrip() + "…"
                 cwid = 16 + fb.getlength(lab) + 8 + fc.getlength(val) + 16
                 chips.append((lab, val, TONE[tone_for(v)], cwid))
             rows, cur, curw = [], [], 0
@@ -480,9 +545,10 @@ class PilSlides:
                 curw += (cgap if cur else 0) + ch[3]
                 cur.append(ch)
             rows.append(cur)
-            gh = len(rows) * chip_h + (len(rows) - 1) * cgap
+            gh = max(len(rows) * chip_h + (len(rows) - 1) * cgap, 28 * len(names))
             if draw:
-                d.text((x, cy + (gh - 28) / 2), str(g["name"]), font=self.font("sb", 23), fill=self.MUTED)
+                for n, ln in enumerate(names):
+                    d.text((x, cy + (gh - 28 * len(names)) / 2 + 28 * n), ln, font=fn, fill=self.MUTED)
                 for ri, row in enumerate(rows):
                     px = cx0
                     py = cy + ri * (chip_h + cgap)
@@ -496,32 +562,55 @@ class PilSlides:
 
     def b_table(self, d, b, x, y, w, draw):
         cols, rows = b["columns"], b["rows"]
-        fh, fr, fb = self.font("r", 20), self.font("r", 25), self.font("sb", 25)
         pad = 12
-        need = []
-        for j, c in enumerate(cols):
-            cell_w = [self.cell_text(d, 0, 0, r[j], fb if j == 0 else fr, None, draw=False) for r in rows]
-            need.append(max([fh.getlength(str(c))] + cell_w) + 2 * pad)
-        extra = max(0.0, w - sum(need))
-        widths = [n + extra * n / sum(need) for n in need]
-        hh, rh = 20 + 16 + 4, 25 + 22 + 4
+        for size in range(25, 19, -1):  # a table wider than its card: smaller text first ...
+            fh, fr, fb = self.font("r", min(20, size)), self.font("r", size), self.font("sb", size)
+            need = []
+            for j, c in enumerate(cols):
+                cell_w = [self.cell_text(d, 0, 0, r[j], fb if j == 0 else fr, None, draw=False) for r in rows]
+                need.append(max([fh.getlength(str(c))] + cell_w) + 2 * pad)
+            if sum(need) <= w:
+                break
+        extra = w - sum(need)
+        if extra >= 0:
+            widths = [n + extra * n / sum(need) for n in need]
+        else:  # ... then wrapped cells: narrow columns keep their width, wide ones share what is left
+            widths, left, room = [0.0] * len(need), sorted(range(len(need)), key=need.__getitem__), w
+            while left:
+                j = left.pop(0)
+                widths[j] = min(need[j], room / (len(left) + 1))
+                room -= widths[j]
+
+        def lines(s, f, width):
+            tag = f.size * 1.25 if str(s).startswith(tuple(TAG_DOT)) else 0
+            room = width - 2 * pad + 0.01
+            return ([str(s)] if self.cell_text(d, 0, 0, s, f, None, draw=False) <= room else self.wrap(s, f, room - tag)), tag
+
+        lh = size + 5
+        heads = [self.wrap(c, fh, widths[j] - 2 * pad + 0.01) for j, c in enumerate(cols)]
+        cells = [[lines(c, fb if j == 0 else fr, widths[j]) for j, c in enumerate(r)] for r in rows]
+        hh = 20 + 16 + 4 + 24 * (max(len(h) for h in heads) - 1)
+        rhs = [25 + 22 + 4 + lh * (max(len(ls) for ls, _ in r) - 1) for r in cells]
         if draw:
             px = x
-            for j, c in enumerate(cols):
-                d.text((px + pad, y + 8), str(c), font=fh, fill=self.DIM)
+            for j, h in enumerate(heads):
+                for n, ln in enumerate(h):
+                    d.text((px + pad, y + 8 + 24 * n), ln, font=fh, fill=self.DIM)
                 px += widths[j]
             d.line([x, y + hh, x + w, y + hh], fill="#2a303c", width=1)
-            for i, r in enumerate(rows):
-                ry = y + hh + i * rh
+            ry = y + hh
+            for r, rc, rh in zip(rows, cells, rhs):
                 px = x
-                for j, cell in enumerate(r):
+                for j, (cell, (ls, tag)) in enumerate(zip(r, rc)):
                     s = str(cell)
                     col = TONE["up"] if s.startswith(("+", "▲")) else \
                         TONE["down"] if s.startswith(("−", "-", "▼")) else self.TEXT
-                    self.cell_text(d, px + pad, ry + 11, s, fb if j == 0 else fr, col)
+                    for n, ln in enumerate(ls):
+                        self.cell_text(d, px + pad + (tag if n else 0), ry + 11 + lh * n, ln, fb if j == 0 else fr, col)
                     px += widths[j]
-                d.line([x, ry + rh, x + w, ry + rh], fill="#1f242d", width=1)
-        return hh + len(rows) * rh
+                ry += rh
+                d.line([x, ry, x + w, ry], fill="#1f242d", width=1)
+        return hh + sum(rhs)
 
     def b_timeline(self, d, b, x, y, w, draw):
         when_w, dot_w, gap, lh = 250, 18, 18, 34
@@ -544,9 +633,7 @@ class PilSlides:
         dot = TONE.get(b.get("tone"), TONE["accent"])
         cy = y
         if b.get("title"):
-            if draw:
-                d.text((x, cy), b["title"], font=self.font("sb", 23), fill=dot if b.get("tone") else self.MUTED)
-            cy += 28 + 20
+            cy += self.block_title(d, x, cy, b["title"], w, dot if b.get("tone") else self.MUTED, draw)
         ft, lh = self.font("r", 26), 35
         for it in b["items"]:
             h = self.text_block(d, 0, 0, it, ft, w - 22, None, lh, draw=False)
@@ -566,13 +653,18 @@ class PilSlides:
         im = Image.new("RGB", (W, H), self.BG)
         d = ImageDraw.Draw(im)
         label = "Cold open" if si == 0 and seg.get("cold_open", True) else f"Segment {si}"
-        d.text((80, 34), f"{label}: {seg['title']}", font=self.font("m", 24), fill=self.MUTED)
         show = f"{ep.get('show', 'Market Close')} · {ep.get('session_label', ep.get('session_date', ''))}"
         fs = self.font("r", 20)
         d.text((1840 - fs.getlength(show), 37), show, font=fs, fill=self.FAINT)
-        d.text((80, 84), seg.get("headline", seg["title"]), font=self.font("sb", 44), fill=self.TEXT)
+        ft, tl = self.fit(f"{label}: {seg['title']}", "m", 24, 1720 - fs.getlength(show), 16)
+        d.text((80, 34), tl[0] + ("…" if len(tl) > 1 else ""), font=ft, fill=self.MUTED)
+        fh, hl = self.fit(seg.get("headline", seg["title"]), "sb", 44, 1760, 24, lines=2)
+        for n, ln in enumerate(hl):
+            d.text((80, 84 + n * (fh.size + 6)), ln, font=fh, fill=self.TEXT)
         if seg.get("subtitle"):
-            d.text((80, 146), seg["subtitle"], font=self.font("i", 24), fill=self.MUTED)
+            fi, sl = self.fit(seg["subtitle"], "i", 24, 1760, 18)
+            d.text((80, max(146, 84 + len(hl) * (fh.size + 6) + 6)), sl[0] + ("…" if len(sl) > 1 else ""), font=fi,
+                   fill=self.MUTED)
         # grid
         ratios = {"1": [1], "2": [1, 1], "3": [1, 1, 1], "2-1": [2, 1], "1-2": [1, 2], "3-2": [3, 2]}[
             seg.get("layout", "1")]
@@ -611,7 +703,10 @@ class PilSlides:
         for ch in who:
             d.text((x, 936), ch, font=fw, fill=color)
             x += fw.getlength(ch) + 1.5
-        self.text_block(d, 256, 930, text, self.font("r", 31), 1840 - 256, "#f1f3f6", 43)
+        z = 31
+        while z > 18 and len(self.wrap(text, self.font("r", z), 1840 - 256)) * (z + 12) > 140:
+            z -= 1
+        self.text_block(d, 256, 930, text, self.font("r", z), 1840 - 256, "#f1f3f6", z + 12)
         return im
 
 
